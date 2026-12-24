@@ -1,0 +1,42 @@
+# Classes our code can reach that a packed program may lack, and why that is right (MissingClasses reads it).
+#
+#   missing <- asker : reason                     both are the beginning of a class name; the asker is the class whose code names the missing one
+#   missing <- asker not beside A, B : reason     void in a program that holds A or B, the classes that do build the asker
+#
+# A line is added only after reading where the asker, or whoever calls it, asks first whether the class is there.
+
+# --- libraries that ask first ---
+groovy.lang. <- org.springframework.beans.factory.groovy.GroovyBeanDefinitionReader : BeanDefinitionLoader makes the Groovy reader only when groovy.lang.MetaClass is there
+groovy.lang. <- org.springframework.beans.factory.groovy.GroovyBeanDefinitionWrapper : only GroovyBeanDefinitionReader and its helpers make one, and the reader is made only when Groovy is there
+kotlin. <- org.springframework.beans.BeanUtils$KotlinDelegate : BeanUtils takes the Kotlin way only when KotlinDetector finds Kotlin's reflection
+kotlin. <- org.springframework.core.io.support.SpringFactoriesLoader$KotlinDelegate : the loader takes the Kotlin way only for a class KotlinDetector calls a Kotlin type
+kotlin. <- org.springframework.core.convert.support.DefaultConversionService : the converter for Kotlin's Regex is added only when KotlinDetector finds kotlin.Metadata
+kotlinx.coroutines. <- org.springframework.core.ReactiveAdapterRegistry$CoroutinesRegistrar : the registry makes it only when kotlinx.coroutines.reactor.MonoKt is there
+kotlinx.coroutines. <- org.springframework.core.PropagationContextElement : only CoroutinesRegistrar and CoroutinesUtils use it, both only when coroutines are there
+kotlinx.coroutines. <- org.springframework.core.CoroutinesUtils : called by CoroutinesRegistrar, and for a method KotlinDetector calls a suspending function of a Kotlin class
+kotlin. <- org.springframework.core.CoroutinesUtils : called by CoroutinesRegistrar, and for a method KotlinDetector calls a suspending function of a Kotlin class
+io.reactivex.rxjava3. <- org.springframework.core.ReactiveAdapterRegistry$RxJava3Registrar : the registry makes it only when io.reactivex.rxjava3.core.Flowable is there
+io.smallrye.mutiny. <- org.springframework.core.ReactiveAdapterRegistry$MutinyRegistrar : the registry makes it only when io.smallrye.mutiny.Multi is there
+com.fasterxml.jackson.dataformat. <- org.springframework.http.converter.json.Jackson2ObjectMapperBuilder$XmlObjectMapperInitializer : only after createXmlMapper(true), which nothing on the way calls
+jakarta.json.bind. <- org.springframework.http.converter.json.JsonbHttpMessageConverter : HttpMessageConverters takes JSON-B only when jakarta.json.bind.Jsonb is there, and Jackson before it
+org.eclipse.jetty.client. <- org.springframework.http.client.reactive.JettyClientHttpConnector : DefaultWebClientBuilder takes Jetty only when both of its classes are there, and Reactor Netty before it
+org.eclipse.jetty. <- org.springframework.boot.http.client.JettyHttpClientBuilder : Boot takes the Jetty client, blocking or reactive, only when org.eclipse.jetty.client.HttpClient is there
+com.aayushatharva.brotli4j. <- org.apache.hc.client5.http. : Brotli4jRuntime looks for the library first; without it the client neither offers brotli nor has a reader an answer could choose
+com.github.luben.zstd. <- org.apache.hc.client5.http.async.methods.InflatingZstdDataConsumer : ContentCompressionAsyncExec enters zstd only when ZstdRuntime finds the library; an answer cannot choose it
+org.brotli.dec. <- org.apache.commons.compress.compressors.brotli. : BrotliUtils looks for the library first, and so does HttpClient's ContentCodecRegistry before it enters the coding
+org.tukaani.xz. <- org.apache.commons.compress.compressors.xz. : CompressorStreamFactory asks XZUtils before it reads, and HttpClient's ContentCodecRegistry looks for XZInputStream before it enters the coding
+org.tukaani.xz. <- org.apache.commons.compress.compressors.lzma. : CompressorStreamFactory asks LZMAUtils before it reads, and HttpClient's ContentCodecRegistry looks for XZInputStream before it enters the coding
+io.micrometer.context. <- reactor.core.publisher.ContextPropagation : ContextPropagationSupport looks for the classes once and the rest asks it
+io.netty.internal.tcnative. <- io.netty.handler.ssl. : OpenSsl looks for tcnative's SSLContext once; without it every context is the JDK's
+org.bouncycastle. <- io.netty.handler.ssl.BouncyCastlePemReader : asked only for a key file the JDK cannot read (PKCS#1); it looks for Bouncy Castle and PEMParser first and the key file is refused by name without them
+com.aayushatharva.brotli4j. <- io.netty.handler.codec.compression.Brotli : Brotli looks for the loader once and remembers that it is absent; the codecs ask isAvailable()
+io.netty.channel.uring. <- reactor.netty.resources.DefaultLoopIOUring : looks for IoUring once and takes epoll or NIO without it
+org.osgi. <- org.apache.logging.log4j.util.OsgiServiceLocator : ServiceLoaderUtil asks isAvailable(), which looks for OSGi's FrameworkUtil first
+org.osgi. <- org.glassfish.jersey.internal.OsgiRegistry : ReflectionHelper looks for OSGi's BundleReference first and asks the registry only when it is there
+com.sun.jna. <- org.xbill.DNS.config.WindowsResolverConfigProvider$InnerWindowsResolverConfigProvider : made only where os.name contains Windows, and its absence is caught there
+net.logstash.logback. <- io.opentelemetry.instrumentation.logback.appender.v1_0.internal.LoggingEventMapper : looks for the encoder's markers and arguments once, by name, and asks the two answers before it tests a marker or an argument
+
+# --- our own open libraries, in a program that does not use that part of them ---
+io.micrometer. <- de.dappit.iron.logging.ProgramFaults : NobodyWaitsForeverAutoConfiguration makes it only when MeterRegistry is there
+io.opentelemetry. <- de.dappit.iron.logging.OtelLogbackAppenderAutoConfiguration : holds only when the appender and OpenTelemetry are both there
+org.springframework.boot.webflux. <- de.dappit.iron.logging.NobodyWaitsForeverAutoConfiguration$Requests : the nested configuration holds only when WebHttpHandlerBuilderCustomizer is there

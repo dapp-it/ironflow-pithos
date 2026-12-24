@@ -1,0 +1,31 @@
+# Where a disposable test database or broker keeps its files, per image. HardenedContainers mounts each folder as
+# tmpfs, owned by the container's measured user (image-users.txt) and bounded in size, so a WAL, a journal or a catalog's
+# bdb that fsyncs is answered from memory and not by the machine's disk. TEST CONTAINERS ONLY: no deployed compose file or image reads it.
+# Format: image | tag | folder=size[:mode], ...
+#   image  = a repository (registry and library/ dropped), alone.
+#   tag    = * (any tag) or <=N (a tag whose leading number is at most N; a tag with none, latest or alpine, is the newest).
+#   folder = an absolute path, its size ceiling (digits and k, m or g; a ceiling, not a reservation) and, after a colon, a mode
+#            (four octal digits, default 0755).
+# The first matching line wins. An image no line names keeps its files where the image puts them. Each line was MEASURED:
+# `docker image inspect` (VOLUMEs, PGDATA, user, workdir);
+# HardenedContainersLiveTest starts every image below through the helper and reads the mount, its owner and, for the
+# databases, that the engine's own data directory lies in one of these folders.
+# PostgreSQL 17 and older: PGDATA is the image's VOLUME /var/lib/postgresql/data (PostgreSQL wants it 0700).
+postgres | <=17 | /var/lib/postgresql/data=2g:0700
+# PostgreSQL 18 moved PGDATA to /var/lib/postgresql/<major>/docker and the VOLUME up to /var/lib/postgresql.
+postgres | * | /var/lib/postgresql=2g
+# The image's VOLUME /var/lib/mysql: the datadir, the redo log and (8.4 and later switch it on) the binary log.
+mysql | * | /var/lib/mysql=2g
+# The image's two VOLUMEs (tmpfs, owned by the vault user): the file storage
+# of a test that configures one, and the audit log. A dev-mode server keeps its data in memory and writes neither.
+hashicorp/vault | * | /vault/file=256m, /vault/logs=128m
+# apachepulsar/pulsar declares no VOLUME; standalone writes bookkeeper (journal, ledgers) and metadata below the workdir's
+# data folder, /pulsar/data.
+apachepulsar/pulsar | * | /pulsar/data=2g
+# Keycloak's dev database (H2) is /opt/keycloak/data/h2; /opt/keycloak/data/import stays out: tests copy a realm into it
+# before the container starts, and a copy into a tmpfs of a container that is not running is lost.
+quay.io/keycloak/keycloak | * | /opt/keycloak/data/h2=512m
+# Iron-Flow's non-root StarRocks image: the FE
+# catalog (bdb) and the BE tablets. The FE refuses to start (exit 255, no query port) while the
+# catalog folder has less than 5 GB free (MetaHelper.checkMetaDir, measured), so its ceiling is above that; it fills far less.
+iron-flow-starrocks | * | /data/deploy/starrocks/fe/meta=6g, /data/deploy/starrocks/be/storage=2g

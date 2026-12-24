@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: Apache-2.0
+# The tests of this repository and human dignity's scan (rule 1), through omphalos's reusable
+# workflows, called by the commit of an omphalos release. The ruleset requires both checks on the default branch. The kit
+# builds on omphalos's open parent and its guards, which no registry holds: the tests build both from omphalos's source at the
+# commit named below, which a run can read only while omphalos is public.
+# A run that executed fewer tests than the floor is red, even when Maven reports success: the floor is the kit's own
+# tests, as a run with a container engine passed them; the guards of iron-open-guards run beside them and do not count. The kit's 14
+# tests that start containers are among the floor's: they need an engine, and fail where none is reachable.
+name: tests
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Each pushed commit keeps a result of its own; only the older run of a pull request is cancelled.
+concurrency:
+  group: tests-${{ github.ref }}-${{ github.event_name == 'pull_request' && 'latest' || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  dignity:
+    name: dignity
+    uses: dapp-it/ironflow-omphalos/.github/workflows/dignity-scan.yml@1fc1a655f7527c83c18b86b8e1a1383c6e77e3de # v2.1.1
+  tests:
+    name: tests
+    uses: dapp-it/ironflow-omphalos/.github/workflows/maven-verify.yml@1fc1a655f7527c83c18b86b8e1a1383c6e77e3de # v2.1.1
+    with:
+      minimum-tests: 116

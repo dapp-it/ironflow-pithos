@@ -1,0 +1,3 @@
+# Build output: never content.
+target/
+.flattened-pom.xml

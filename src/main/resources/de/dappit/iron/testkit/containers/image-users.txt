@@ -1,0 +1,28 @@
+# The user a Testcontainers container runs as, per image: no root at all and never group 0, so every container runs as a
+# non-root uid AND a non-root gid. Each line was MEASURED: the image's own
+# service user (docker image inspect), or the one its comment names. HardenedContainersLiveTest starts every image below but two
+# through the helper and reads uid, gid, effective capabilities and NoNewPrivs from /proc/1/status.
+# It does not start caddy and iron-flow-starrocks.
+# HardenedContainers refuses an image that matches no line: a new test image is measured here first, never guessed.
+# Format: image | uid:gid | env the image needs to start as that user (NAME=value, comma separated)
+# image = a repository (registry and library/ dropped) alone, or repository:fragment, where fragment must occur in the tag.
+# The first matching line wins, so the narrower one comes first.
+postgres:alpine | 70:70 |
+postgres | 999:999 |
+mysql | 999:999 |
+# Vault's entrypoint tries setcap and chown as root; a non-root start runs with neither.
+hashicorp/vault | 100:1000 | SKIP_SETCAP=true,SKIP_CHOWN=true
+# apachepulsar's own user is 10000, in group 0; it runs as 10000 in a group of its own.
+apachepulsar/pulsar | 10000:10000 |
+# Keycloak's uid 1000 with a group of its own.
+quay.io/keycloak/keycloak | 1000:10020 |
+# The redis image's own user and its own group; the two systems under it number the group differently.
+redis:alpine | 999:1000 |
+redis | 999:999 |
+# The nginx image runs its master as root; a test that starts it as another uid points the pid and temp paths under /tmp.
+# Measured on Alpine only, so only its tags have a line.
+nginx:alpine | 101:101 |
+# Caddy needs no user of its own: it runs as nobody, in nobody's group. Measured on Alpine only.
+caddy:alpine | 65534:65534 |
+# Iron-Flow's non-root StarRocks image (StarRocksImage; its script refuses one that does not run as `starrocks`).
+iron-flow-starrocks | 10010:10010 |

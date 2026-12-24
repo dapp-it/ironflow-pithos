@@ -1,0 +1,31 @@
+# The file registry of this repository. Every file git holds has exactly one entry: a family here, or a line of its own below.
+# The open parent's guards kit (iron-open-guards, FileRegistryGuardTest) holds the files to it, with the rules of Iron-Flow's file registry.
+# Size, history and digest of a file in a family are git's and are not repeated here.
+
+makers:
+  a person or an agent: "written by hand, by a person or by an agent a person answers for"
+  somebody else: "made outside this project; its entry says by whom and under which licence"
+
+licences:
+  Apache-2.0: {means: "open source", models: "yes"}
+
+# Each file of these kinds can hide something or belongs to somebody: it is looked into and gets a line of its own with its digest.
+of_its_own: [zip, gz, tgz, tar, "7z", jar, bin, pdf, epub, doc, docx, xls, xlsx, ppt, pptx, crt, cer, pem, key, p12, pfx, jks, jwt, woff, woff2, ttf, otf, ico, jpg, jpeg, webp, gif, mp4, mp3, wav,
+  avro, parquet, db, sqlite, pkl, onnx, gguf, safetensors, url, log, geojson]
+
+families:
+  - {id: library, is: "the kit: the hardening of every Testcontainers container (a measured non-root user, no capability, no privilege gain, no Ryuk, data folders on a bounded tmpfs), the tables of the measured users and data folders, the refusal of Ryuk Testcontainers finds through META-INF/services, the measured waits, the lookup of the non-root StarRocks image by the script the consumer's build names, the heap meter and the missing-class check; Iron-Flow's iron-common-container-testkit, copied at the cut, byte for byte but for the names of its Java packages", in: ["src/main/**"], kinds: [java, txt, imagenamesubstitutor], by: a person or an agent, licence: Apache-2.0, answers: the maintainers}
+  - {id: tests, is: "the kit's tests, copied with it at the cut", in: ["src/test/**"], kinds: [java], by: a person or an agent, licence: Apache-2.0, answers: the maintainers}
+  - {id: poms, is: "the kit's pom, on the open parent of ironflow-omphalos", in: ["pom.xml"], kinds: [xml], by: a person or an agent, licence: Apache-2.0, answers: the maintainers}
+  - {id: build settings, is: "Maven's settings for this repository: strict checksums", in: [".mvn/**"], kinds: [config], by: a person or an agent, licence: Apache-2.0, answers: the maintainers}
+  - {id: workflows, is: "this repository's tests and human dignity's scan, through omphalos's reusable workflows, and its scans", in: [".github/workflows/*"], kinds: [yml], by: a person or an agent, licence: Apache-2.0, answers: the maintainers}
+  - {id: front page and policy, is: "what the repository is and is not, how to build it, how to report a vulnerability, and what each release brought", in: ["README.md", "SECURITY.md", "CHANGELOG.md"], kinds: [md], by: a person or an agent, licence: Apache-2.0, answers: the maintainers}
+  - {id: scanners, is: "the scans of every push: byte-equal copies of Iron-Flow's scanners (its scripts/security/split_scanners.py stages them and holds them equal); a fix lands in Iron-Flow and is staged again", in: [".github/scanners/*"], kinds: [sh, py, mjs], by: a person or an agent, licence: Apache-2.0, answers: the maintainers}
+  - {id: licence, is: "the Apache License 2.0 and the notices of this repository: Iron-Flow's scripts/security/split_licences.py stages them, its kind's texts byte for byte", in: ["LICENSE", "NOTICE"], kinds: [LICENSE, NOTICE], by: a person or an agent, licence: Apache-2.0, answers: the maintainers}
+  - {id: hooks, is: "the pre-push hook: the three scans in full before every push, on the machine; a clone runs it after git config core.hooksPath .githooks", in: [".githooks/*"], kinds: [pre-push], by: a person or an agent, licence: Apache-2.0, answers: the maintainers}
+  - {id: code owners, is: "who reviews: the default branch's ruleset asks them on every pull request", in: [".github/CODEOWNERS"], kinds: [CODEOWNERS], by: a person or an agent, licence: Apache-2.0, answers: the maintainers}
+  - {id: what git leaves out, is: "the build output git never holds", in: [".gitignore"], kinds: [.gitignore], by: a person or an agent, licence: Apache-2.0, answers: the maintainers}
+  - {id: this registry, is: "this list", in: ["docs/registry/*"], kinds: [yaml], by: a person or an agent, licence: Apache-2.0, answers: the maintainers}
+
+# Looked into one by one, each with its sha256.
+own: []

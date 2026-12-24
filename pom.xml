@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<project xmlns="http://maven.apache.org/POM/4.0.0" child.project.url.inherit.append.path="false"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <!-- The open parent of ironflow-omphalos. This pom names no registry for it: it comes from the local Maven
+         repository, where README.md (Build and test) says how to put it there. The parent's profile iron-open-guards runs
+         the guards kit here, because src/main/java exists: one licence, open poms, the file registry, human dignity
+         first. The parent's surefire sets TESTCONTAINERS_RYUK_DISABLED=true, so no test JVM of this repository starts
+         Ryuk. -->
+    <parent>
+        <groupId>de.dappit</groupId>
+        <artifactId>iron-open-parent</artifactId>
+        <version>2.1.1</version>
+        <relativePath/>
+    </parent>
+
+    <artifactId>iron-common-container-testkit</artifactId>
+    <version>${revision}</version>
+    <packaging>jar</packaging>
+    <name>Iron-Flow :: Common :: Testcontainers hardening — test kit</name>
+    <description>The one place a test says how a Testcontainers container runs: a non-root uid:gid, no-new-privileges, cap_drop
+        ALL and no Ryuk, which holds the engine socket. Taken in test scope; Testcontainers is provided, so each consumer's
+        Testcontainers is the version it runs against. It also holds MissingClasses, which a Java image build runs on the
+        program it packed.</description>
+
+    <url>https://github.com/dapp-it/ironflow-pithos</url>
+    <scm child.scm.url.inherit.append.path="false">
+        <url>https://github.com/dapp-it/ironflow-pithos</url>
+    </scm>
+
+    <properties>
+        <!-- THE RELEASE VERSION, ONCE: the open parent's flatten plugin writes it into the installed pom. -->
+        <revision>2.1.0</revision>
+    </properties>
+
+    <!-- The dependencies of Iron-Flow's iron-common-container-testkit, as they are; their versions are the open parent's. -->
+    <dependencies>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.assertj</groupId>
+            <artifactId>assertj-core</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers-postgresql</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers-mysql</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers-vault</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers-pulsar</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- The drivers the database containers' readiness checks open a connection with. -->
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-simple</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- The README of this repository, for ReadmeExampleTest: its example is the code the test runs, word for word. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <systemPropertyVariables>
+                        <iron.library.readme>${project.basedir}/README.md</iron.library.readme>
+                    </systemPropertyVariables>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>
